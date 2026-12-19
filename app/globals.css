@@ -12,7 +12,7 @@
 }
 
 .font-solemn {
-  font-family: "Solemn Sojourn", var(--font-solemn-soj);
+  font-family: "Solemn Sojourn", var(--font-bai-jamjuree), sans-serif;
 }
 
 :root {

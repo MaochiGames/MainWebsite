@@ -1,5 +1,6 @@
 "use client"
 
+import { useEffect, useRef } from "react"
 import { useFormState, useFormStatus } from "react-dom"
 import { sendContactEmail } from "./api/contactroute"
 
@@ -21,6 +22,14 @@ function SubmitButton() {
 
 export default function ContactPage() {
   const [state, formAction] = useFormState(sendContactEmail, initialState)
+  const formRef = useRef<HTMLFormElement>(null)
+
+  // Empty the fields once the message has been sent. On an error they keep their text so it can be resent.
+  useEffect(() => {
+    if (state.status === "success") {
+      formRef.current?.reset()
+    }
+  }, [state])
 
   return (
     <main className="relative min-h-screen bg-background text-foreground px-4 sm:px-6 lg:px-8 py-20 flex items-center justify-center overflow-hidden">
@@ -49,7 +58,7 @@ export default function ContactPage() {
           <p className="text-left text-base sm:text-lg font-sans-regular font-light pb-[5svh] text-white/70 mb-6">
             Let&apos;s make something cool together
           </p>
-          <form className="space-y-5" name="contact" action={formAction}>
+          <form ref={formRef} className="space-y-5" name="contact" action={formAction}>
             <div className="space-y-2">
               <label htmlFor="name" className="text-sm sm:text-base font-medium">
                 Name *

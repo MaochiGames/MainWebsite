@@ -218,7 +218,7 @@ export default function SiteChrome({ children }: SiteChromeProps) {
               </Link>
               <Link
                 href="/projects"
-                className="px-3 py-2 text-foreground hover:text-primary"
+                className="block px-3 py-2 text-foreground hover:text-primary"
                 onClick={closeMobileMenu}
               >
                 PROJECTS

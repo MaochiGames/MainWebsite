@@ -9,6 +9,16 @@ type FormState = {
 
 const MAX_MESSAGE_LENGTH = 5000
 
+// Visitor input goes into the email's HTML body, so escape it to keep it as plain text.
+function escapeHtml(value: string) {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;")
+}
+
 export async function sendContactEmail(_prevState: FormState, formData: FormData): Promise<FormState> {
   const name = String(formData.get("name") ?? "").trim()
   const email = String(formData.get("email") ?? "").trim()
@@ -56,7 +66,7 @@ export async function sendContactEmail(_prevState: FormState, formData: FormData
       replyTo: email,
       subject: `Labrats Studios Website Inquiry From: ${name}`,
       text: `Name: ${name}\nEmail: ${email}\n\n${message}`,
-      html: `<p><strong>Inquirer Name:</strong> ${name}</p><p><strong>Inquirer Email:</strong> ${email}</p><p><strong>Inquirer Message:</strong></p><p>${message.replace(
+      html: `<p><strong>Inquirer Name:</strong> ${escapeHtml(name)}</p><p><strong>Inquirer Email:</strong> ${escapeHtml(email)}</p><p><strong>Inquirer Message:</strong></p><p>${escapeHtml(message).replace(
         /\n/g,
         "<br />"
       )}</p>`,
