@@ -51,7 +51,7 @@ const featuredGames: Game[] = [
   {
     title: "TITAN ZERO COLD WAR",
     availability: "Available Now on Meta",
-    image: "/Games/Game-TitanZeroColdWar.png",
+    image: "/Games/Game-TitanZeroColdWar.webp",
     trailerUrl: titanZeroTrailerUrl,
     wishlistUrl: titanZeroWishlistUrl,
     platforms: titanZeroPlatforms,
@@ -84,7 +84,7 @@ const recentReleases: Game[] = [
   {
     title: "ILAW",
     availability: "A first person psychological horror game",
-    image: "/Games/Game-Ilaw.jpg",
+    image: "/Games/Game-Ilaw.webp",
     trailerUrl: velocityTrailerUrl,
     wishlistUrl: velocityWishlistUrl,
     platforms: velocityPlatforms,
@@ -96,7 +96,7 @@ const recentReleases: Game[] = [
   {
     title: "THE LAST RECORD",
     availability: "A roguelite deckbuilder about restoring the records history tried to erase.",
-    image: "/Games/Game-TheLastRecord.png",
+    image: "/Games/Game-TheLastRecord.webp",
     actions: [],
   },
   // {
