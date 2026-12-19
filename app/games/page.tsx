@@ -93,6 +93,12 @@ const recentReleases: Game[] = [
       // { label: "Trailer", variant: "secondary" },
     ],
   },
+  {
+    title: "THE LAST RECORD",
+    availability: "A roguelite deckbuilder about restoring the records history tried to erase.",
+    image: "/Games/Game-TheLastRecord.png",
+    actions: [],
+  },
   // {
   //   title: "Workshop Legends",
   //   availability: "Coming Soon",
