@@ -1,113 +1,49 @@
-"use client"
-
-import { useEffect, useRef } from "react"
-import { useFormState, useFormStatus } from "react-dom"
-import { sendContactEmail } from "./api/contactroute"
-
-const initialState = { status: "idle" as const, message: "" }
-
-function SubmitButton() {
-  const { pending } = useFormStatus()
-
-  return (
-    <button
-      type="submit"
-      className="w-full h-12 sm:h-14 bg-primary text-primary-foreground font-semibold tracking-wide uppercase transition-colors hover:bg-primary/90 disabled:opacity-70"
-      disabled={pending}
-    >
-      {pending ? "Sending..." : "Let's Talk"}
-    </button>
-  )
-}
+import { ArrowUpRight } from "lucide-react"
+import { ContactForm } from "@/components/contact/ContactForm"
 
 export default function ContactPage() {
-  const [state, formAction] = useFormState(sendContactEmail, initialState)
-  const formRef = useRef<HTMLFormElement>(null)
-
-  // Empty the fields once the message has been sent. On an error they keep their text so it can be resent.
-  useEffect(() => {
-    if (state.status === "success") {
-      formRef.current?.reset()
-    }
-  }, [state])
-
   return (
-    <main className="relative min-h-screen bg-background text-foreground px-4 sm:px-6 lg:px-8 py-20 flex items-center justify-center overflow-hidden">
+    <main className="relative isolate overflow-hidden bg-ink px-5 pb-20 pt-32 font-inter text-paper sm:px-8 md:pt-[190px] lg:px-[82px]">
+      {/* The eye from the top of the logo, enlarged and faded into the background */}
       <div
-        className="absolute inset-0 bg-cover bg-center opacity-8"
-        style={{ backgroundImage: "url('/Asset3_1080.png')" }}
         aria-hidden="true"
-      />
-      <div
-        className="absolute inset-0 opacity-25"
-        style={{
-          backgroundImage:
-            "linear-gradient(rgba(255,255,255,0.12) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.12) 1px, transparent 1px)",
-          backgroundSize: "24px 24px",
-        }}
-        aria-hidden="true"
-      />
-      <div
-        className="absolute inset-0 bg-cover bg-center opacity-35"
-        style={{ backgroundImage: "url('/Diagonal_black_trans_80.png')" }}
-        aria-hidden="true"
-      />
-      <div className="w-full max-w-xl md:max-w-[50rem]">
-        <div className="relative rounded-xl border border-border bg-card/80 backdrop-blur-sm p-6 sm:p-8 md:p-10 shadow-lg">
-          <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight mb-2">GOT A PROJECT IN MIND?</h1>
-          <p className="text-left text-base sm:text-lg font-sans-regular font-light pb-[5svh] text-white/70 mb-6">
-            Let&apos;s make something cool together
+        className="absolute left-[-170px] top-[130px] -z-10 aspect-[5/2] w-[800px] overflow-hidden opacity-[0.13] [mask-image:linear-gradient(to_bottom,#000_40%,transparent)] lg:left-[-300px] lg:top-[210px] lg:w-[1400px]"
+      >
+        <img src="/brand/labrats-logo-white.webp" alt="" className="w-full max-w-none" />
+      </div>
+      <div aria-hidden="true" className="absolute inset-x-[82px] bottom-0 top-[138px] -z-10 hidden justify-between lg:flex">
+        {[0, 1, 2, 3].map((line) => (
+          <span key={line} className="w-px bg-paper/[0.07]" />
+        ))}
+      </div>
+
+      <div className="mx-auto grid max-w-[1276px] items-start gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,51%)] lg:gap-10">
+        <div className="lg:pt-2">
+          <p className="flex items-center gap-3 font-label text-sm uppercase tracking-[0.04em]">
+            <span aria-hidden="true" className="h-[9px] w-[9px] rounded-full bg-lime" />
+            Cavite, Philippines
           </p>
-          <form ref={formRef} className="space-y-5" name="contact" action={formAction}>
-            <div className="space-y-2">
-              <label htmlFor="name" className="text-sm sm:text-base font-medium">
-                Name *
-              </label>
-              <input
-                id="name"
-                name="name"
-                type="text"
-                required
-                className="w-full h-12 rounded-md border border-border bg-background px-4 text-base outline-none focus:border-primary focus:ring-2 focus:ring-primary/30"
-              />
-            </div>
-            <div className="space-y-2">
-              <label htmlFor="email" className="text-sm sm:text-base font-medium">
-                Email *
-              </label>
-              <input
-                id="email"
-                name="email"
-                type="email"
-                required
-                className="w-full h-12 rounded-md border border-border bg-background px-4 text-base outline-none focus:border-primary focus:ring-2 focus:ring-primary/30"
-              />
-            </div>
-            <div className="space-y-2">
-              <label htmlFor="message" className="text-sm sm:text-base font-medium">
-                Message *
-              </label>
-              <textarea
-                id="message"
-                name="message"
-                required
-                className="w-full min-h-[140px] rounded-md border border-border bg-background px-4 py-3 text-base outline-none focus:border-primary focus:ring-2 focus:ring-primary/30"
-              />
-            </div>
-            {state.status !== "idle" ? (
-              <p
-                className={`text-sm ${
-                  state.status === "success" ? "text-emerald-400" : "text-red-400"
-                }`}
-                role="status"
-                aria-live="polite"
-              >
-                {state.message}
-              </p>
-            ) : null}
-            <SubmitButton />
-          </form>
+          <h1 className="mt-10 font-heading text-[clamp(4.25rem,10vw,144px)] uppercase leading-[0.85] lg:mt-14">
+            Got a
+            <br />
+            project
+            <br />
+            <span className="text-lime">in mind?</span>
+          </h1>
+          <p className="mt-8 text-xl tracking-tight sm:text-[22px]">Let&rsquo;s make something cool together.</p>
+          <div className="mt-10 max-w-[453px] border-t border-paper/30 pt-8 lg:mt-[72px]">
+            <p className="font-label text-xs uppercase tracking-[0.04em] text-paper/60">Email us directly</p>
+            <a
+              href="mailto:contact@labratzstudios.com"
+              className="mt-3 inline-flex max-w-full items-center gap-3 text-[clamp(1.05rem,5vw,1.5rem)] font-semibold tracking-tight transition-colors hover:text-lime sm:gap-5"
+            >
+              contact@labratzstudios.com
+              <ArrowUpRight size={22} className="shrink-0" />
+            </a>
+          </div>
         </div>
+
+        <ContactForm />
       </div>
     </main>
   )

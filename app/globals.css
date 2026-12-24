@@ -91,6 +91,13 @@
   --font-sans: var(--font-bai-jamjuree);
   --font-sans-regular: var(--font-bai-jamjuree-regular);
   --font-mono: var(--font-geist-mono);
+  --font-inter: var(--font-inter-face), sans-serif;
+  --font-heading: var(--font-barlow-condensed), sans-serif;
+  --font-action: var(--font-barlow), sans-serif;
+  --font-label: var(--font-space-mono), monospace;
+  --color-ink: #090a0a;
+  --color-paper: #f5f5f1;
+  --color-lime: #b0ff42;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -274,5 +281,51 @@
 
   .page-transition {
     animation: pageFadeIn 0.4s ease;
+  }
+}
+
+@layer components {
+  /* These two faces only ship in one style, so pin it wherever they are used. */
+  .font-heading {
+    font-weight: 800;
+    font-style: italic;
+    letter-spacing: -0.02em;
+  }
+
+  .font-action {
+    font-weight: 700;
+    font-style: italic;
+  }
+
+  /* Four copies of the logos: half the track is two copies, at 20s per copy. */
+  .partner-track {
+    animation: partnerScroll 40s linear infinite;
+  }
+
+  .partner-track:hover {
+    animation-play-state: paused;
+  }
+
+  .dial-rotor {
+    animation: dialTurn 24s linear infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .partner-track,
+    .dial-rotor {
+      animation: none;
+    }
+  }
+}
+
+@keyframes partnerScroll {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes dialTurn {
+  to {
+    transform: rotate(360deg);
   }
 }

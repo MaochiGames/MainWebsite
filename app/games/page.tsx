@@ -1,345 +1,177 @@
-"use client"
+import Link from "next/link"
+import { ArrowDown, ArrowUpRight } from "lucide-react"
+import { GameMedia } from "@/components/games/GameMedia"
+import { TrailerButton } from "@/components/games/TrailerButton"
+import { PartnerMarquee } from "@/components/home/PartnerMarquee"
+import { games } from "@/lib/games"
 
-import { useEffect, useState } from "react"
+const [titanZero, ilaw, lastRecord] = games
 
-type Game = {
-  title: string
-  availability: string
-  image: string
-  trailerUrl?: string
-  wishlistUrl?: string
-  platforms?: { label: string; image?: string; url?: string }[]
-  actions: {
-    label: string
-    variant: "primary" | "secondary"
-  }[]
-}
+const chapters = [...games.map(({ slug, name }) => ({ id: slug, label: name })), { id: "partners", label: "Partners" }]
 
-// Per platform button images.
-const defaultPlatformImage = "/Buttons/Button_Steam.png"
-const steamPlatformImage = "/Buttons/Button_Steam.png"
-const metaPlatformImage = "/Buttons/Button_Meta.png"
+const sectionClass =
+  "relative isolate flex scroll-mt-20 items-center overflow-hidden px-5 py-20 sm:px-8 lg:min-h-[752px] lg:px-[82px] lg:py-0"
+const gridClass = "mx-auto grid w-full max-w-[1276px] items-center gap-14"
+const labelClass = "font-label text-[13px] uppercase tracking-[0.04em] text-lime"
+const copyClass = "max-w-[440px] text-lg leading-relaxed lg:text-xl"
+const buttonClass =
+  "flex h-14 w-[216px] items-center justify-center gap-3 bg-lime font-action text-base uppercase text-ink transition-colors [clip-path:polygon(15px_0,100%_0,calc(100%-15px)_100%,0_100%)] hover:bg-paper focus-visible:bg-paper"
 
-// Default game data.
-const defaultTrailerUrl = ""
-const defaultWishlistUrl = "https://help.steampowered.com/en/faqs/view/0CAD-3B4D-B874-A065"
-const defaultBuyNowUrl = ""
+const Slash = () => <span className="mx-4 sm:mx-7">/</span>
 
-const defaultPlatforms = [
-  { label: "Steam", image: steamPlatformImage, url: defaultBuyNowUrl },
-  { label: "Meta", image: metaPlatformImage, url: defaultBuyNowUrl },
+const cards = [
+  { file: "card-I", alt: "Surface Cleaning card", className: "left-0 top-[13%] -rotate-[15deg]" },
+  { file: "card-III", alt: "Absorbent Pad card", className: "right-0 top-[13%] rotate-[15deg]" },
+  { file: "card-II", alt: "Stabilizing Weights card", className: "left-1/2 top-0 -translate-x-1/2" },
 ]
-
-// Titan Zero Cold War game data.
-const titanZeroTrailerUrl = "https://www.youtube.com/embed/AMhcnfOuqow?autoplay=1&rel=0&start=2";
-const titanZeroWishlistUrl = ""
-const titanZeroMetaBuyNowUrl = "https://www.meta.com/en-gb/experiences/titan-zero-cold-war/33326899943574963/?require_login=true";
-
-const titanZeroPlatforms = [
-  { label: "Meta", image: metaPlatformImage, url: titanZeroMetaBuyNowUrl },
-]
-
-const velocityTrailerUrl = "" // https://www.youtube.com/embed/4Bq05ZU1PiM?autoplay=1&rel=0&start=2
-const velocityWishlistUrl = ""
-const velocityBuyNowUrl = ""
-
-const velocityPlatforms = [
-  { label: "Steam", image: steamPlatformImage, url: velocityBuyNowUrl },
-]
-
-const featuredGames: Game[] = [
-  {
-    title: "TITAN ZERO COLD WAR",
-    availability: "Available Now on Meta",
-    image: "/Games/Game-TitanZeroColdWar.webp",
-    trailerUrl: titanZeroTrailerUrl,
-    wishlistUrl: titanZeroWishlistUrl,
-    platforms: titanZeroPlatforms,
-    actions: [
-      {
-        label: "Buy Now",
-        variant: "primary",
-      },
-      { label: "Trailer", variant: "secondary" },
-    ],
-  },
-  // {
-  //   title: "Rockwell Siege",
-  //   availability: "Coming Soon",
-  //   image: "/Rock_Display.png",
-  //   trailerUrl: defaultTrailerUrl,
-  //   wishlistUrl: defaultWishlistUrl,
-  //   platforms: defaultPlatforms,
-  //   actions: [
-  //     {
-  //       label: "Buy Now",
-  //       variant: "primary",
-  //     },
-  //     { label: "Trailer", variant: "secondary" },
-  //   ],
-  // },
-]
-
-const recentReleases: Game[] = [
-  {
-    title: "ILAW",
-    availability: "A first person psychological horror game",
-    image: "/Games/Game-Ilaw.webp",
-    trailerUrl: velocityTrailerUrl,
-    wishlistUrl: velocityWishlistUrl,
-    platforms: velocityPlatforms,
-    actions: [
-      // { label: "Wishlist", variant: "primary" },
-      // { label: "Trailer", variant: "secondary" },
-    ],
-  },
-  {
-    title: "THE LAST RECORD",
-    availability: "A roguelite deckbuilder about restoring the records history tried to erase.",
-    image: "/Games/Game-TheLastRecord.webp",
-    actions: [],
-  },
-  // {
-  //   title: "Workshop Legends",
-  //   availability: "Coming Soon",
-  //   image: "/modern-gaming-office-with-developers-working-on-ga.jpg",
-  //   trailerUrl: defaultTrailerUrl,
-  //   wishlistUrl: defaultWishlistUrl,
-  //   platforms: defaultPlatforms,
-  //   actions: [
-  //     { label: "Wishlist", variant: "primary" },
-  //     { label: "Trailer", variant: "secondary" },
-  //   ],
-  // },
-]
-
-const buttonClasses = {
-  primary:
-    "inline-flex min-w-[110px] items-center justify-center bg-red-600 px-4 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-white transition-colors hover:bg-red-500",
-  secondary:
-    "inline-flex min-w-[110px] items-center justify-center border border-white/20 bg-white/5 px-4 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-white/80 transition-colors hover:border-white/50 hover:text-white",
-}
-
-function GameGrid({
-  games,
-  onTrailerClick,
-  onBuyNowClick,
-}: {
-  games: Game[]
-  onTrailerClick: (url: string) => void
-  onBuyNowClick: (game: Game) => void
-}) {
-  return (
-    <div className="grid gap-6 landscape:grid-cols-2 md:landscape:grid-cols-3 lg:grid-cols-3">
-      {games.map((game) => (
-        <article
-          key={game.title}
-          className="group overflow-hidden rounded-xl border border-white/10 bg-[#13181d] shadow-[0_20px_40px_rgba(0,0,0,0.35)] transition-transform duration-300 hover:-translate-y-1"
-        >
-          <div className="relative aspect-[4/3] overflow-hidden">
-            <img
-              src={game.image}
-              alt={game.title}
-              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
-          </div>
-          <div className="space-y-2 px-5 pb-5 pt-4">
-            <h3 className="text-lg font-semibold tracking-wide text-white">{game.title}</h3>
-            <p className="text-xs uppercase tracking-[0.16em] text-white/55">{game.availability}</p>
-            <div className="flex flex-wrap gap-3 pt-3">
-              {game.actions.map((action) => (
-                <button
-                  key={action.label}
-                  type="button"
-                  className={buttonClasses[action.variant]}
-                  onClick={() => {
-                    if (action.label === "Buy Now" && game.platforms?.length) {
-                      onBuyNowClick(game)
-                      return
-                    }
-                    if (action.label === "Trailer" && game.trailerUrl) {
-                      onTrailerClick(game.trailerUrl)
-                    }
-                    if(action.label === "Wishlist" && game.wishlistUrl) window.open(game.wishlistUrl, "_blank", "noopener,noreferrer")
-                  }}
-                >
-                  {action.label}
-                </button>
-              ))}
-            </div>
-          </div>
-        </article>
-      ))}
-    </div>
-  )
-}
 
 export default function GamesPage() {
-  const [activeTrailer, setActiveTrailer] = useState<string | null>(null)
-  const [activeBuyNow, setActiveBuyNow] = useState<Game | null>(null)
-
-  const platformOptions =
-    activeBuyNow?.platforms?.map((platform) => ({
-      ...platform,
-      image: platform.image ?? defaultPlatformImage,
-    })) ?? []
-
-  useEffect(() => {
-    if (activeTrailer || activeBuyNow) {
-      const originalOverflow = document.body.style.overflow
-      document.body.style.overflow = "hidden"
-      return () => {
-        document.body.style.overflow = originalOverflow
-      }
-    }
-  }, [activeTrailer, activeBuyNow])
-
   return (
-    <div className="min-h-screen overflow-x-hidden bg-[#0b0f13] text-white">
-      <div className="relative isolate">
-        <div className="pointer-events-none fixed inset-0 -z-10">
-          <div className="h-full w-full bg-[url('/GamePage_BackgroundImage.png')] bg-cover bg-center bg-no-repeat opacity-50" />
+    <main className="overflow-x-clip bg-ink font-inter text-paper">
+      <div className="px-5 pb-12 pt-28 sm:px-8 md:pt-[170px] lg:px-[70px] lg:pb-16">
+        <div className="mx-auto flex max-w-[1300px] flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
+          <h1 className="font-heading text-[clamp(3.75rem,6.7vw,96px)] uppercase leading-none">Our games</h1>
+          <nav aria-label="On this page">
+            <ul className="grid grid-cols-2 gap-x-8 gap-y-5 sm:flex sm:gap-10 lg:gap-14">
+              {chapters.map(({ id, label }, index) => (
+                <li key={id}>
+                  <a href={`#${id}`} className="block py-1 transition-colors hover:text-lime">
+                    <span className="block font-label text-[13px] text-lime">0{index + 1}</span>
+                    <span className="mt-1 flex items-center gap-3 font-medium lg:text-lg">
+                      {label} <ArrowDown size={16} className="shrink-0" />
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
         </div>
-        <div className="pointer-events-none absolute inset-0">
-          <div className="absolute left-0 top-0 h-64 w-64 -translate-x-1/3 -translate-y-1/3 rounded-full bg-red-600/10 blur-[120px]" />
-          <div className="absolute right-0 top-20 h-72 w-72 translate-x-1/4 rounded-full bg-cyan-400/10 blur-[140px]" />
-          {/*<div className="absolute inset-x-0 bottom-0 h-64 bg-gradient-to-t from-black via-transparent to-transparent" />*/}
-        </div>
-
-        <section className="relative px-5 pb-16 pt-28 sm:px-8 lg:px-12">
-          <div className="mx-auto max-w-5xl space-y-10">
-            <div className="flex flex-col gap-6 border-b border-white/70 pb-6 md:flex-row md:items-center md:justify-between">
-              <div className="space-y-3">
-                <p className="text-md font-semibold uppercase tracking-[0.32em] text-white sm:text-base">
-                  Featured Games
-                </p>
-                {/*<h1 className="text-3xl font-semibold tracking-wide sm:text-4xl">*/}
-                {/*  Discover the worlds we build.*/}
-                {/*</h1>*/}
-                {/*<p className="max-w-2xl text-sm text-white/60">*/}
-                {/*  Premium titles, bold art direction, and immersive storytelling from Labrats Studios.*/}
-                {/*</p>*/}
-              </div>
-              <div className="flex items-center gap-3 text-md font-semibold uppercase tracking-[0.3em] text-white">
-                <span>Recent Releases</span>
-                <span className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/10 bg-white/5">
-                  v
-                </span>
-              </div>
-            </div>
-
-            <GameGrid
-              games={featuredGames}
-              onTrailerClick={setActiveTrailer}
-              onBuyNowClick={setActiveBuyNow}
-            />
-          </div>
-        </section>
-
-        <section className="relative px-5 pb-20 sm:px-8 lg:px-12">
-          <div className="mx-auto max-w-5xl space-y-10">
-            <div className="flex items-center justify-between border-b border-white/90 pb-4">
-              <div className="space-y-2">
-                <p className="text-lg font-semibold uppercase tracking-[0.35em] text-white/90">
-                  Coming Soon
-                </p>
-                {/*<h2 className="text-2xl font-semibold tracking-wide text-white">LATEST DROPS</h2>*/}
-              </div>
-              {/*<span className="text-xs uppercase tracking-[0.3em] text-white">*/}
-              {/*  Updated Monthly*/}
-              {/*</span>*/}
-            </div>
-            <GameGrid
-              games={recentReleases}
-              onTrailerClick={setActiveTrailer}
-              onBuyNowClick={setActiveBuyNow}
-            />
-          </div>
-        </section>
       </div>
 
-      {activeBuyNow && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 px-6 py-10"
-          onClick={() => setActiveBuyNow(null)}
-          role="dialog"
-          aria-modal="true"
-        >
-          <div
-            className="relative w-full max-w-xl overflow-hidden rounded-2xl border border-white/10 bg-[#13181d] shadow-2xl"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <div className="flex items-start justify-between border-b border-white/10 px-6 pb-5 pt-6">
-              <div className="space-y-2">
-                <p className="text-xs uppercase tracking-[0.35em] text-[#78b1bb]">Platforms</p>
-                <h2 className="text-xl font-semibold uppercase tracking-[0.2em] text-white sm:text-2xl">
-                  {activeBuyNow.title}
-                </h2>
-              </div>
-              <button
-                type="button"
-                onClick={() => setActiveBuyNow(null)}
-                className="text-2xl text-white/70 transition-colors hover:text-white"
-                aria-label="Close"
-              >
-                &times;
-              </button>
-            </div>
-            <div className="flex flex-wrap justify-center gap-4 px-6 py-6">
-              {platformOptions.map((platform) => (
-                <button
-                  key={platform.label}
-                  type="button"
-                  className="flex h-[72px] min-w-[160px] flex-col items-center justify-center rounded-xl border border-white/10 bg-black/40 transition-colors hover:border-[#78b1bb] sm:h-[86px] sm:min-w-[190px]"
-                  onClick={() => {
-                    if (!platform.url) return
-                    window.open(platform.url, "_blank", "noopener,noreferrer")
-                    setActiveBuyNow(null)
-                  }}
-                >
-                  <img
-                    src={platform.image}
-                    alt={platform.label}
-                    className="h-14 w-auto sm:h-20"
-                  />
-                </button>
-              ))}
+      <section id={titanZero.slug} className={sectionClass}>
+        <div aria-hidden="true" className="absolute inset-0 -z-10">
+          {titanZero.media && <GameMedia media={titanZero.media} />}
+          <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(9,10,10,0.94)_20%,rgba(9,10,10,0.6)_75%,rgba(9,10,10,0.8))]" />
+          <div className="absolute inset-y-0 right-0 w-full bg-[linear-gradient(rgba(245,245,241,0.075)_1px,transparent_1px),linear-gradient(90deg,rgba(245,245,241,0.075)_1px,transparent_1px)] bg-[length:64px_64px] lg:w-[57.5%]" />
+        </div>
+        <div className={`${gridClass} lg:grid-cols-[minmax(0,1fr)_minmax(0,49%)]`}>
+          <div>
+            <p className={labelClass}>
+              01
+              <Slash />
+              VR combat<span className="mx-4 sm:mx-7">•</span>Out now
+            </p>
+            <h2 className="mt-10">
+              <img src={titanZero.title} alt={titanZero.name} className="h-auto w-full max-w-[555px]" />
+            </h2>
+            <p className={`${copyClass} mt-10`}>
+              Step into the cockpit of a combat mech in virtual reality. Available now on Meta.
+            </p>
+            <div className="mt-10 flex flex-wrap items-center gap-4">
+              <Link href={`/games/${titanZero.slug}`} className={buttonClass}>
+                Game details <ArrowUpRight size={18} />
+              </Link>
+              {titanZero.trailerUrl && <TrailerButton url={titanZero.trailerUrl} title={titanZero.name} />}
             </div>
           </div>
+          <div className="relative mx-auto flex aspect-[565/540] w-full max-w-[565px] items-center justify-center">
+            {["left-0 top-0 border-l border-t", "right-0 top-0 border-r border-t", "bottom-0 left-0 border-b border-l", "bottom-0 right-0 border-b border-r"].map(
+              (corner) => (
+                <span key={corner} aria-hidden="true" className={`absolute h-8 w-8 border-lime ${corner}`} />
+              ),
+            )}
+            <img src="/games-page/mech.webp" alt="Destructor, a combat mech from Titan Zero Cold War" loading="lazy" className="h-[94%] w-auto" />
+          </div>
         </div>
-      )}
+      </section>
 
-      {activeTrailer && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 px-6 py-10"
-          onClick={() => setActiveTrailer(null)}
-          role="dialog"
-          aria-modal="true"
-        >
-          <div
-            className="relative h-[80vh] w-[80vw] overflow-hidden rounded-xl border border-white/15 bg-black shadow-2xl"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <button
-              type="button"
-              onClick={() => setActiveTrailer(null)}
-              className="absolute right-3 top-3 z-10 rounded-full border border-white/20 bg-black/70 px-3 py-1 text-xs uppercase tracking-[0.2em] text-white/70 hover:text-white"
-            >
-              Close
-            </button>
-            <iframe
-              className="h-full w-full"
-              src={activeTrailer}
-              title="Game trailer"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
+      <section
+        id={ilaw.slug}
+        className={`${sectionClass} bg-[radial-gradient(ellipse_55%_75%_at_25%_35%,#3a3a3a,#131414_75%,#0c0d0d)] !pb-0 lg:items-stretch`}
+      >
+        <div className={`${gridClass} lg:grid-cols-[minmax(0,650px)_minmax(0,1fr)] lg:gap-10`}>
+          <div className="lg:order-2 lg:pl-4">
+            <p className={labelClass}>
+              02
+              <Slash />
+              Psychological horror
+            </p>
+            <h2 className="mt-12">
+              <img src={ilaw.title} alt={ilaw.name} className="h-auto w-[78%] max-w-[420px]" />
+            </h2>
+            <p className={`${copyClass} mt-14`}>
+              A first-person psychological horror game.
+              <br />
+              Coming soon.
+            </p>
+            <Link href={`/games/${ilaw.slug}`} className={`${buttonClass} mt-10`}>
+              Game details <ArrowUpRight size={18} />
+            </Link>
+          </div>
+
+          {/* An open door: the key art shows through the doorway and its light falls across the floor */}
+          <div className="relative mx-auto aspect-[650/652] w-full max-w-[650px] self-end">
+            <div className="absolute left-[31.5%] top-0 h-[70.3%] w-[37%] overflow-hidden shadow-[0_0_90px_rgba(120,160,210,0.25)]">
+              <img
+                src={ilaw.media?.image}
+                alt="A figure floating above a yard at night"
+                loading="lazy"
+                className="h-full w-full object-cover object-[45%_50%] brightness-125"
+              />
+            </div>
+            <div
+              aria-hidden="true"
+              className="absolute bottom-0 left-0 h-[29.8%] w-full bg-[linear-gradient(#5d6f85,#0c0d0d)] [clip-path:polygon(31.5%_0,68.5%_0,100%_100%,0_100%)]"
             />
+            <div
+              aria-hidden="true"
+              className="absolute left-[29.8%] top-0 h-[70.3%] w-[10.5%] bg-[#141415] [clip-path:polygon(0_0,100%_6.3%,100%_93.9%,0_100%)]"
+            >
+              <span className="absolute right-[15%] top-[52%] h-[7px] w-[7px] rounded-full bg-[#b9b9b9]" />
+            </div>
           </div>
         </div>
-      )}
+      </section>
 
-    {/*<div className="relative inset-x-0 bottom-0 h-64 bg-gradient-to-t from-black/40 via-transparent to-transparent" />*/}
-    </div>
+      <section id={lastRecord.slug} className={sectionClass}>
+        <div aria-hidden="true" className="absolute inset-0 -z-10">
+          {lastRecord.media && <GameMedia media={lastRecord.media} />}
+          <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(9,10,10,0.95)_20%,rgba(9,10,10,0.72)_70%,rgba(9,10,10,0.85))]" />
+        </div>
+        <div className={`${gridClass} lg:grid-cols-[minmax(0,1fr)_minmax(0,58%)] lg:gap-6`}>
+          <div>
+            <p className={labelClass}>
+              03
+              <Slash />
+              Roguelite deckbuilder
+            </p>
+            <h2 className="mt-10">
+              <img src={lastRecord.title} alt={lastRecord.name} className="h-auto w-full max-w-[485px]" />
+            </h2>
+            <p className={`${copyClass} mt-12`}>
+              Build a deck and restore the records history tried to erase. Coming soon.
+            </p>
+            <Link href={`/games/${lastRecord.slug}`} className={`${buttonClass} mt-10`}>
+              Game details <ArrowUpRight size={18} />
+            </Link>
+          </div>
+          <div className="relative mx-auto aspect-[760/530] w-[92%] max-w-[740px]">
+            {cards.map((card) => (
+              <img
+                key={card.file}
+                src={`/games-page/${card.file}.webp`}
+                alt={card.alt}
+                loading="lazy"
+                className={`absolute w-[38%] drop-shadow-[0_14px_24px_rgba(0,0,0,0.5)] ${card.className}`}
+              />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="partners" aria-label="Partners" className="scroll-mt-20 bg-white">
+        <PartnerMarquee tilted={false} />
+      </section>
+    </main>
   )
 }

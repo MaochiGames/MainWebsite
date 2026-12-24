@@ -64,7 +64,7 @@ export async function sendContactEmail(_prevState: FormState, formData: FormData
       from: SMTP_FROM,
       to: SMTP_TO,
       replyTo: email,
-      subject: `Labrats Studios Website Inquiry From: ${name}`,
+      subject: `Labrats Studio Website Inquiry From: ${name}`,
       text: `Name: ${name}\nEmail: ${email}\n\n${message}`,
       html: `<p><strong>Inquirer Name:</strong> ${escapeHtml(name)}</p><p><strong>Inquirer Email:</strong> ${escapeHtml(email)}</p><p><strong>Inquirer Message:</strong></p><p>${escapeHtml(message).replace(
         /\n/g,
