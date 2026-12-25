@@ -80,7 +80,7 @@ export default function GamesPage() {
                 <span key={corner} aria-hidden="true" className={`absolute h-8 w-8 border-lime ${corner}`} />
               ),
             )}
-            <img src="/games-page/mech.webp" alt="Destructor, a combat mech from Titan Zero Cold War" loading="lazy" className="h-[94%] w-auto" />
+            <img src="/games-page/mech.webp" alt="Destructor, a combat mech from Titan Zero Cold War" loading="lazy" className="h-auto max-h-[94%] w-full object-contain" />
           </div>
         </div>
       </section>
